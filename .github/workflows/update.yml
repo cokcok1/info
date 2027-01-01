@@ -1,0 +1,26 @@
+name: update
+on:
+  push:
+  workflow_dispatch:
+  schedule:
+    - cron: "7,22,37,52 * * * *"
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - uses: actions/checkout@v5
+      - run: curl -sf "https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/data.json" -o data.json || true
+      - run: python3 update_data.py
+      - run: python3 verse.py
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+      - uses: actions/deploy-pages@v4
