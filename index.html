@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<title>Dashboard</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    font-family: -apple-system, "PingFang HK", "Heiti TC", sans-serif;
+    background: #0d141d; color: #eef2f6;
+    overflow: hidden;
+  }
+  body.theme-light { background: #eef2f6; color: #16202a; }
+
+  .wrap { width: 100%; height: 100%; padding: 12px; }
+
+  .topbar {
+    display: table; width: 100%; height: 66px;
+    background: #15202e; border: 1px solid #26374b; border-radius: 14px;
+    padding: 8px 18px; margin-bottom: 10px;
+  }
+  body.theme-light .topbar { background: #ffffff; border-color: #d4dde6; }
+  .top-left { display: table-cell; vertical-align: middle; }
+  .clock { display: inline-block; font-size: 38px; font-weight: 700; line-height: 1; letter-spacing: 1px; vertical-align: baseline; }
+  .date { display: inline-block; font-size: 16px; opacity: 0.85; margin-left: 14px; vertical-align: baseline; }
+  .top-right { display: table-cell; vertical-align: middle; text-align: right; }
+  .theme-btn {
+    background: #223246; color: #ffd166; border: 1px solid #3c5470;
+    border-radius: 999px; padding: 7px 14px; font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  body.theme-light .theme-btn { background: #f0f4f8; color: #b4690e; border-color: #c5d1de; }
+
+  .grid {
+    display: table; width: 100%; height: calc(100% - 76px);
+    table-layout: fixed; border-collapse: separate; border-spacing: 0;
+  }
+  .grid-row { display: table-row; height: 50%; }
+  .grid-cell { display: table-cell; width: 50%; height: 50%; vertical-align: top; }
+  .cell-tl { padding: 0 5px 5px 0; }
+  .cell-tr { padding: 0 0 5px 5px; }
+  .cell-bl { padding: 5px 5px 0 0; }
+  .cell-br { padding: 5px 0 0 5px; }
+
+  .card {
+    height: 100%; width: 100%;
+    background: #15202e; border: 1px solid #26374b; border-radius: 14px;
+    padding: 14px 16px; overflow: hidden;
+  }
+  body.theme-light .card { background: #ffffff; border-color: #d4dde6; }
+  .panel-title {
+    font-size: 16px; font-weight: 700; margin-bottom: 8px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.2); padding-bottom: 6px;
+  }
+  .hint { font-size: 12px; opacity: 0.7; margin-left: 6px; font-weight: 400; }
+
+  /* Weather */
+  .w-main { display: table; width: 100%; margin-bottom: 8px; }
+  .w-icon-box { display: table-cell; vertical-align: middle; width: 82px; text-align: center; }
+  .w-temp-box { display: table-cell; vertical-align: middle; width: 34%; padding-left: 4px; }
+  .w-temp { font-size: 70px; font-weight: 800; line-height: 0.98; letter-spacing: -2px; }
+  .w-desc { font-size: 16px; font-weight: 600; margin-top: 5px; opacity: 0.95; }
+  .w-details { display: table-cell; vertical-align: middle; font-size: 14px; line-height: 1.65; padding-left: 10px; }
+  .w-forecast {
+    display: table; width: 100%; table-layout: fixed;
+    border-top: 1px solid rgba(148, 163, 184, 0.22); padding-top: 8px; margin-top: 4px;
+  }
+  .wf-item {
+    display: table-cell; text-align: center;
+    background: rgba(255, 255, 255, 0.04); border-radius: 10px; padding: 7px 4px;
+    border: 1px solid rgba(148, 163, 184, 0.14);
+  }
+  body.theme-light .wf-item { background: #f8fafc; border-color: #e2e8f0; }
+  .wf-date { font-size: 13px; font-weight: 700; margin-bottom: 2px; }
+  .wf-icon { height: 32px; line-height: 32px; }
+  .wf-desc { font-size: 13px; opacity: 0.88; }
+  .wf-hl { font-size: 13px; font-weight: 700; }
+
+  /* Verse */
+  .verse-card { border: 2px solid #b5892e; background: #231f14; }
+  body.theme-light .verse-card { background: #fff9eb; border-color: #c9972c; }
+  .verse-title { color: #f2c96b; border-bottom-color: rgba(242, 201, 107, 0.25); }
+  body.theme-light .verse-title { color: #8a5a00; border-bottom-color: rgba(138, 90, 0, 0.2); }
+  .verse-ref { font-size: 19px; font-weight: 700; color: #f2c96b; margin: 14px 0 10px; }
+  body.theme-light .verse-ref { color: #8a5a00; }
+  .verse-text { font-size: 24px; line-height: 1.55; font-weight: 600; }
+
+  /* Stocks */
+  .stock-row { display: table; width: 100%; padding: 8px 2px; border-bottom: 1px solid rgba(148, 163, 184, 0.18); font-size: 15px; }
+  .stock-row:last-child { border-bottom: 0; }
+  .stock-name { display: table-cell; text-align: left; }
+  .stock-price { display: table-cell; text-align: right; font-weight: 600; }
+  .stock-chg { display: table-cell; text-align: right; width: 120px; }
+  .up { color: #34d399; }
+  .down { color: #f87171; }
+  body.theme-light .up { color: #0f766e; }
+  body.theme-light .down { color: #b91c1c; }
+
+  /* News Tabs + Ticker */
+  .news-tabs { margin-bottom: 8px; }
+  .tab-btn {
+    display: inline-block; background: rgba(148, 163, 184, 0.16); color: inherit;
+    border: 1px solid rgba(148, 163, 184, 0.3); border-radius: 999px;
+    padding: 4px 11px; font-size: 12px; margin-right: 6px; cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #2563eb; color: #ffffff; border-color: #2563eb; font-weight: 700;
+  }
+  .ticker-box {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 12px; padding: 14px; margin-bottom: 8px; cursor: pointer;
+  }
+  body.theme-light .ticker-box { background: #f8fafc; border-color: #cbd5e1; }
+  .ticker-meta { font-size: 12px; opacity: 0.72; margin-bottom: 6px; }
+  .ticker-title { font-size: 20px; font-weight: 700; line-height: 1.38; }
+  .ticker-controls { display: table; width: 100%; font-size: 12px; opacity: 0.8; }
+  .tc-left { display: table-cell; text-align: left; }
+  .tc-right { display: table-cell; text-align: right; }
+  .mini-btn {
+    background: rgba(148, 163, 184, 0.18); color: inherit; border: 0;
+    border-radius: 6px; padding: 8px 12px; font-size: 13px; margin-left: 4px; cursor: pointer;
+  }
+
+  #updated { font-size: 13px; opacity: 0.7; margin-right: 12px; }
+  #updated.stale { color: #f87171; opacity: 1; font-weight: 700; }
+  #dim { display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.55); pointer-events: none; z-index: 1000; }
+  .empty { font-size: 14px; opacity: 0.65; padding: 12px 0; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; left: 0; top: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.72); z-index: 999; padding: 24px;
+  }
+  .modal-box {
+    max-width: 740px; max-height: 88%; margin: 16px auto; overflow-y: auto; -webkit-overflow-scrolling: touch;
+    background: #15202e; color: #eef2f6; border: 1px solid #3c5470;
+    border-radius: 14px; padding: 20px 22px;
+  }
+  body.theme-light .modal-box { background: #ffffff; color: #16202a; }
+  .modal-title { font-size: 20px; font-weight: 700; margin-bottom: 12px; }
+  .modal-body p { font-size: 16px; line-height: 1.65; margin: 0 0 12px; }
+  .btn-close { background: #334155; color: #ffffff; border: 0; border-radius: 8px; padding: 9px 18px; font-size: 15px; cursor: pointer; margin-top: 8px; }
+
+  /* v3 look */
+  .card { border-top-width: 4px; }
+  .cell-tl .card { border-top-color: #3b82f6; }
+  .cell-bl .card { border-top-color: #10b981; }
+  .cell-br .card { border-top-color: #8b5cf6; }
+  .panel-title { font-size: 17px; }
+  .verse-body { display: table; width: 100%; height: calc(100% - 38px); table-layout: fixed; }
+  .verse-mid { display: table-cell; vertical-align: middle; text-align: center; padding: 0 8px; }
+  .verse-text { font-size: 25px; }
+  .verse-ref { font-size: 17px; margin: 14px 0 0; }
+  .wf-icon { height: 36px; line-height: 36px; }
+  .wf-icon svg, .w-icon-box svg { vertical-align: middle; }
+  .stock-row { font-size: 20px; padding: 13px 2px; }
+  .stock-name, .stock-price, .stock-chg { vertical-align: middle; }
+  .stock-chg { width: 110px; }
+  .stock-chg span { display: inline-block; min-width: 96px; padding: 3px 6px; border-radius: 7px; font-size: 17px; font-weight: 700; }
+  .up span { background: rgba(16, 185, 129, 0.16); }
+  .down span { background: rgba(239, 68, 68, 0.15); }
+  .ticker-box { height: calc(100% - 134px); overflow: hidden; }
+  .ticker-title { font-size: 25px; }
+  .progress { height: 4px; background: rgba(148, 163, 184, 0.2); border-radius: 2px; margin-bottom: 8px; }
+  #bar { height: 4px; width: 0; background: #8b5cf6; border-radius: 2px; }
+
+  /* iPad Safari with toolbar: less height */
+  @media (max-height: 720px) {
+    .wrap { padding: 8px; }
+    .topbar { height: 56px; margin-bottom: 8px; padding: 6px 16px; }
+    .grid { height: calc(100% - 64px); }
+    .card { padding: 9px 14px; }
+    .panel-title { margin-bottom: 6px; padding-bottom: 4px; }
+    .w-temp { font-size: 58px; }
+    .w-main { margin-bottom: 4px; }
+    .w-details { line-height: 1.45; }
+    .stock-row { font-size: 18px; padding: 8px 2px; }
+    .ticker-box { padding: 10px; }
+    .ticker-title { font-size: 22px; }
+  }
+
+  /* v6 fresh cartoon look */
+  .card { border-radius: 22px; }
+  .topbar { border-radius: 22px; padding-left: 90px; position: relative; }
+  #mascot { position: absolute; left: 16px; top: 4px; }
+  .cell-tr .card { position: relative; }
+  .deco { position: absolute; left: 0; bottom: 0; width: 100%; height: 56px; pointer-events: none; opacity: 0.85; border-radius: 0 0 20px 20px; }
+
+  body.theme-light { background: #e0f4fc; }
+  body.theme-light .topbar { background: #fff; border-color: #bfe3f2; }
+  body.theme-light .card { border-color: #cfe9f5; }
+  body.theme-light .cell-tl .card { background: #f3fbff; border-top-color: #38bdf8; }
+  body.theme-light .cell-bl .card { background: #f4fcf6; border-top-color: #4ade80; }
+  body.theme-light .cell-br .card { background: #fbf8ff; border-top-color: #c4a5fd; }
+  body.theme-light .verse-card { border-color: #fcd34d; background: #fffbea; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar"><svg id="mascot" width="62" height="50" viewBox="0 0 62 50"><g fill="#fff" stroke="#64748b" stroke-width="2"><circle cx="18" cy="24" r="12"/><circle cx="32" cy="18" r="13"/><circle cx="44" cy="26" r="12"/><circle cx="30" cy="31" r="13"/></g><ellipse cx="46" cy="25" rx="10" ry="11" fill="#475569"/><circle cx="43" cy="22" r="2.2" fill="#fff"/><circle cx="50" cy="22" r="2.2" fill="#fff"/><path d="M43 29q3.5 3 7 0" stroke="#fff" stroke-width="1.6" fill="none"/><path stroke="#475569" stroke-width="3.5" d="M22 40v8M38 40v8"/></svg>
+    <div class="top-left">
+      <div id="clock" class="clock">--:--</div>
+      <div id="dateText" class="date">載入中...</div>
+    </div>
+    <div class="top-right">
+      <span id="updated"></span>
+      <button id="themeBtn" class="theme-btn" type="button" title="淺色/深色">☀/☾</button>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div class="grid-row">
+      <div class="grid-cell cell-tl">
+        <div class="card">
+          <div class="panel-title">卡加利天氣 <span class="hint">Calgary</span></div>
+          <div class="w-main">
+            <div id="wIcon" class="w-icon-box"></div>
+            <div class="w-temp-box">
+              <div id="wTemp" class="w-temp">--°C</div>
+              <div id="wDesc" class="w-desc">載入中...</div>
+            </div>
+            <div class="w-details">
+              <div id="wFeels">體感：--</div>
+              <div id="wHL">高低溫：--</div>
+              <div id="wHum">濕度：--</div>
+              <div id="wWind">風速：--</div>
+            </div>
+          </div>
+          <div id="wForecast" class="w-forecast"></div>
+        </div>
+      </div>
+
+      <div class="grid-cell cell-tr">
+        <div class="card verse-card"><svg class="deco" viewBox="0 0 500 56" preserveAspectRatio="none"><path fill="#a7e3b0" d="M0 34Q90 0 200 32T500 22V56H0Z"/><path fill="#6fcf8a" d="M0 48Q140 22 280 44T500 40V56H0Z"/><g fill="#fff"><circle cx="70" cy="40" r="4"/><circle cx="390" cy="36" r="4"/></g><g fill="#f59e0b"><circle cx="70" cy="40" r="1.6"/><circle cx="390" cy="36" r="1.6"/></g></svg>
+          <div class="panel-title verse-title">本週金句</div>
+          <div class="verse-body"><div class="verse-mid">
+            <div id="verseText" class="verse-text">載入中...</div>
+            <div id="verseRef" class="verse-ref"></div>
+          </div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-row">
+      <div class="grid-cell cell-bl">
+        <div class="card">
+          <div class="panel-title">股票行情</div>
+          <div id="stocksList" class="empty">載入中...</div>
+        </div>
+      </div>
+
+      <div class="grid-cell cell-br">
+        <div class="card">
+          <div class="panel-title">今日新聞 <span class="hint">自動輪播標題 · 點擊看內文</span></div>
+          <div id="newsTabs" class="news-tabs">
+            <button type="button" class="tab-btn active" data-cat="all">全部</button>
+            <button type="button" class="tab-btn" data-cat="hk">香港</button>
+            <button type="button" class="tab-btn" data-cat="intl">國際財經</button>
+            <button type="button" class="tab-btn" data-cat="ca">加拿大</button>
+          </div>
+          <div id="tickerBox" class="ticker-box">
+            <div id="tickerMeta" class="ticker-meta">載入中...</div>
+            <div id="tickerTitle" class="ticker-title">載入中...</div>
+          </div>
+          <div class="progress"><div id="bar"></div></div>
+          <div class="ticker-controls">
+            <div id="tickerCounter" class="tc-left">0 / 0</div>
+            <div class="tc-right">
+              <button id="prevNewsBtn" class="mini-btn" type="button">上一則</button>
+              <button id="nextNewsBtn" class="mini-btn" type="button">下一則</button>
+              <button id="togglePauseBtn" class="mini-btn" type="button">暫停</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="ver" style="position:fixed;right:16px;bottom:0;font-size:10px;line-height:11px;opacity:0.6;">v6</div>
+<div id="dim"></div>
+
+<div id="modal" class="modal-backdrop">
+  <div class="modal-box">
+    <div id="modalTitle" class="modal-title"></div>
+    <div id="modalBody" class="modal-body"></div>
+    <button id="closeModalBtn" class="btn-close" type="button">返回</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+  var allNews = [];
+  var filteredNews = [];
+  var activeCat = "all";
+  var newsIdx = 0;
+  var paused = false;
+  var elapsed = 0;
+
+  function pad2(n) { return n < 10 ? "0" + n : "" + n; }
+
+  function updateClock() {
+    var now = new Date();
+    document.getElementById("clock").innerHTML = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+    document.getElementById("dateText").innerHTML =
+      now.getFullYear() + "年" + (now.getMonth() + 1) + "月" + now.getDate() + "日（週" + WEEKDAYS[now.getDay()] + "）";
+  }
+
+  var lastData = 0;
+
+  function checkStatus() {
+    var now = new Date(), hr = now.getHours();
+    document.getElementById("dim").style.display = (hr >= 22 || hr < 7) ? "block" : "none";
+    var el = document.getElementById("updated");
+    if (!lastData) return;
+    var d = new Date(lastData);
+    el.innerHTML = "更新於 " + (d.getMonth() + 1) + "/" + d.getDate() + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    el.className = now.getTime() - lastData > 60 * 60 * 1000 ? "stale" : "";
+  }
+
+  function fitVerse() {
+    var el = document.getElementById("verseText");
+    var body = el.parentNode.parentNode;
+    var card = body.parentNode;
+    var size = 25;
+    var ref = document.getElementById("verseRef");
+    el.style.fontSize = size + "px";
+    while (el.offsetHeight + ref.offsetHeight + 14 > card.clientHeight - 110 && size > 13) {
+      size--;
+      el.style.fontSize = size + "px";
+    }
+  }
+
+  function xhrJson(url, cb) {
+    try {
+      var xhr = new XMLHttpRequest();
+      xhr.open("GET", url + "?t=" + (new Date().getTime()), true);
+      xhr.onreadystatechange = function () {
+        if (xhr.readyState === 4) {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try { cb(null, JSON.parse(xhr.responseText), xhr.getResponseHeader("Last-Modified")); }
+            catch (e) { cb(e, null); }
+          } else {
+            cb(new Error("HTTP " + xhr.status), null);
+          }
+        }
+      };
+      xhr.send(null);
+    } catch (e) {
+      cb(e, null);
+    }
+  }
+
+  function formatTemp(v) {
+    if (v === undefined || v === null || v === "") return "--°C";
+    var s = String(v);
+    return s.indexOf("°") >= 0 ? s : s + "°C";
+  }
+
+  function weatherSvg(desc, size) {
+    var s = String(desc || "");
+    var cloud = '<g fill="#94a3b8"><circle cx="23" cy="34" r="11"/><circle cx="36" cy="27" r="14"/><circle cx="47" cy="36" r="9"/><rect x="22" y="32" width="26" height="13"/></g>';
+    var sun = '<circle cx="32" cy="32" r="13" fill="#f59e0b"/><path stroke="#f59e0b" stroke-width="5" stroke-linecap="round" d="M32 5v7M32 52v7M5 32h7M52 32h7M13 13l5 5M46 46l5 5M13 51l5-5M46 18l5-5"/>';
+    var body;
+    if (s.indexOf("雪") >= 0) body = cloud + '<g fill="#38bdf8"><circle cx="22" cy="53" r="4"/><circle cx="35" cy="58" r="4"/><circle cx="47" cy="52" r="4"/></g>';
+    else if (s.indexOf("雨") >= 0 || s.indexOf("雷") >= 0) body = cloud + '<path stroke="#3b82f6" stroke-width="5" stroke-linecap="round" d="M24 50l-3 9M36 50l-3 9M48 50l-3 9"/>';
+    else if (s.indexOf("霧") >= 0) body = '<path stroke="#94a3b8" stroke-width="6" stroke-linecap="round" d="M10 22h44M10 34h44M10 46h44"/>';
+    else if (s.indexOf("晴") >= 0 && (s.indexOf("雲") >= 0 || s.indexOf("大致") >= 0)) body = '<g transform="translate(14 -6) scale(0.8)">' + sun + '</g><g transform="translate(-6 8)">' + cloud + '</g>';
+    else if (s.indexOf("晴") >= 0) body = sun;
+    else body = cloud;
+    return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 64 64">' + body + '</svg>';
+  }
+
+  function dayName(s) {
+    var m = /(\d{1,2})-(\d{1,2})$/.exec(s);
+    if (!m) return s;
+    var now = new Date();
+    var y = now.getFullYear();
+    if (now.getMonth() === 11 && +m[1] === 1) y++;
+    return "週" + WEEKDAYS[new Date(y, m[1] - 1, +m[2]).getDay()];
+  }
+
+  function fullRef(r) {
+    var books = { "太": "馬太福音", "可": "馬可福音", "約": "約翰福音", "啟": "啟示錄" };
+    var m = /^(太|可|約|啟)(\d.*)$/.exec(r || "");
+    return m ? "— " + books[m[1]] + " " + m[2] : (r || "");
+  }
+
+  function normalizeList(raw) {
+    if (!raw) return [];
+    if (raw instanceof Array) return raw;
+    if (typeof raw === "object") {
+      var arr = [];
+      for (var k in raw) {
+        if (raw.hasOwnProperty(k)) {
+          var item = raw[k];
+          if (item && typeof item === "object" && !item.name && !item.symbol) {
+            item.name = k;
+          }
+          arr.push(item);
+        }
+      }
+      return arr;
+    }
+    return [];
+  }
+
+  function normalizeNews(raw) {
+    var list = [];
+    if (!raw) return list;
+    if (raw instanceof Array) {
+      for (var i = 0; i < raw.length; i++) {
+        if (raw[i]) list.push(raw[i]);
+      }
+      return list;
+    }
+    if (typeof raw === "object") {
+      var map = { hk: "香港", intl: "國際財經", ca: "加拿大" };
+      for (var cat in map) {
+        if (raw[cat] instanceof Array) {
+          for (var j = 0; j < raw[cat].length; j++) {
+            var item = raw[cat][j] || {};
+            if (!item.category) item.category = cat;
+            if (!item.category_label) item.category_label = map[cat];
+            list.push(item);
+          }
+        }
+      }
+    }
+    return list;
+  }
+
+  function applyNewsFilter(cat, keepIdx) {
+    activeCat = cat || "all";
+    var btns = document.getElementById("newsTabs").getElementsByTagName("button");
+    for (var i = 0; i < btns.length; i++) {
+      var b = btns[i];
+      b.className = "tab-btn" + (b.getAttribute("data-cat") === activeCat ? " active" : "");
+    }
+    if (activeCat === "all") {
+      filteredNews = allNews.slice(0);
+    } else {
+      filteredNews = [];
+      for (var j = 0; j < allNews.length; j++) {
+        var n = allNews[j];
+        var c = String(n.category || n.cat || n.section || "").toLowerCase();
+        var lbl = String(n.category_label || "");
+        if (
+          (activeCat === "hk" && (c.indexOf("hk") >= 0 || lbl.indexOf("港") >= 0)) ||
+          (activeCat === "intl" && (c.indexOf("intl") >= 0 || c.indexOf("fin") >= 0 || lbl.indexOf("國際") >= 0 || lbl.indexOf("財經") >= 0)) ||
+          (activeCat === "ca" && (c.indexOf("ca") >= 0 || lbl.indexOf("加") >= 0))
+        ) {
+          filteredNews.push(n);
+        }
+      }
+    }
+    if (!keepIdx) newsIdx = 0;
+    renderTicker();
+  }
+
+  function renderTicker() {
+    var metaEl = document.getElementById("tickerMeta");
+    var titleEl = document.getElementById("tickerTitle");
+    var cntEl = document.getElementById("tickerCounter");
+    if (!filteredNews.length) {
+      metaEl.innerHTML = "";
+      titleEl.innerHTML = "暫無新聞";
+      cntEl.innerHTML = "0 / 0";
+      return;
+    }
+    if (newsIdx < 0) newsIdx = filteredNews.length - 1;
+    if (newsIdx >= filteredNews.length) newsIdx = 0;
+    var item = filteredNews[newsIdx];
+    elapsed = 0;
+    var src = item.source || item.publisher || "";
+    var catLbl = item.category_label || "";
+    metaEl.innerHTML = (catLbl ? catLbl + (src ? " · " : "") : "") + src;
+    titleEl.innerHTML = item.title || item.headline || "";
+    cntEl.innerHTML = (newsIdx + 1) + " / " + filteredNews.length;
+  }
+
+  function openNewsModal() {
+    if (!filteredNews.length) return;
+    var item = filteredNews[newsIdx];
+    document.getElementById("modalTitle").innerHTML = item.title || item.headline || "新聞內文";
+    var body = item.desc || item.summary || item.content || item.description || item.title || "";
+    document.getElementById("modalBody").innerHTML = "<p>" + body + "</p>";
+    document.getElementById("modal").style.display = "block";
+  }
+
+  function initTheme() {
+    var saved = "";
+    try { saved = localStorage.getItem("dash_theme") || ""; } catch (e) {}
+    if (saved !== "dark") document.body.className = "theme-light";
+    document.getElementById("themeBtn").onclick = function () {
+      var isLight = document.body.className.indexOf("theme-light") >= 0;
+      document.body.className = isLight ? "" : "theme-light";
+      try { localStorage.setItem("dash_theme", isLight ? "dark" : "light"); } catch (e) {}
+    };
+  }
+
+  initTheme();
+  updateClock();
+  setInterval(updateClock, 1000);
+
+  document.getElementById("newsTabs").onclick = function (ev) {
+    var t = ev.target || ev.srcElement;
+    if (t && t.getAttribute("data-cat")) {
+      applyNewsFilter(t.getAttribute("data-cat"));
+    }
+  };
+  document.getElementById("prevNewsBtn").onclick = function () { newsIdx--; renderTicker(); };
+  document.getElementById("nextNewsBtn").onclick = function () { newsIdx++; renderTicker(); };
+  document.getElementById("togglePauseBtn").onclick = function () {
+    paused = !paused;
+    this.innerHTML = paused ? "繼續" : "暫停";
+  };
+  document.getElementById("tickerBox").onclick = openNewsModal;
+  document.getElementById("closeModalBtn").onclick = function () {
+    document.getElementById("modal").style.display = "none";
+  };
+
+  setInterval(function () {
+    if (paused || filteredNews.length < 2) return;
+    elapsed += 250;
+    if (elapsed >= 8000) { newsIdx++; renderTicker(); }
+    document.getElementById("bar").style.width = (elapsed / 80) + "%";
+  }, 250);
+
+  function loadVerse() {
+  xhrJson("verse.json", function (err, d) {
+    if (err || !d) return;
+    document.getElementById("verseRef").innerHTML = fullRef(d.reference);
+    document.getElementById("verseText").innerHTML = d.verse || "";
+    fitVerse();
+  });
+  }
+
+  function loadData() {
+  xhrJson("data.json", function (err, d, modified) {
+    if (err || !d) {
+      var u = document.getElementById("updated");
+      u.innerHTML = "讀取資料失敗";
+      u.className = "stale";
+      return;
+    }
+    lastData = modified ? new Date(modified).getTime() : new Date().getTime();
+    checkStatus();
+
+    if (d.weather) {
+      var w = d.weather;
+      document.getElementById("wIcon").innerHTML = weatherSvg(w.desc, 82);
+      document.getElementById("wTemp").innerHTML = formatTemp(w.temp);
+      document.getElementById("wDesc").innerHTML = w.desc || "";
+      document.getElementById("wFeels").innerHTML = "體感：" + formatTemp(w.feels);
+      document.getElementById("wHL").innerHTML = "高低溫：" + (w.hl || "--");
+      document.getElementById("wHum").innerHTML = "濕度：" + (w.hum || "--");
+      document.getElementById("wWind").innerHTML = "風速：" + (w.wind || "--");
+
+      var fList = w.forecast3 || w.forecast || [];
+      var fHtml = "";
+      for (var i = 0; i < Math.min(3, fList.length); i++) {
+        var f = fList[i];
+        var fDate = dayName(f.date || f.day || "");
+        var fDesc = f.desc || "";
+        var hi = f.hi !== undefined ? f.hi + "°" : "";
+        var lo = f.lo !== undefined ? f.lo + "°" : (f.low !== undefined ? f.low + "°" : "");
+        var hlStr = (hi && lo) ? (hi + " / " + lo) : (hi || lo);
+        fHtml += '<div class="wf-item"><div class="wf-date">' + fDate + '</div><div class="wf-icon">' + weatherSvg(fDesc, 36) + '</div><div class="wf-desc">' + fDesc + '</div><div class="wf-hl">' + hlStr + '</div></div>';
+      }
+      document.getElementById("wForecast").innerHTML = fHtml;
+    }
+
+    allNews = normalizeNews(d.news);
+    applyNewsFilter(activeCat, true);
+
+    var stocks = normalizeList(d.markets || d.stocks);
+    var stocksEl = document.getElementById("stocksList");
+    if (!stocks.length) {
+      stocksEl.className = "empty";
+      stocksEl.innerHTML = "暫無股票資料";
+    } else {
+      stocksEl.className = "";
+      var sHtml = "";
+      for (var k = 0; k < stocks.length; k++) {
+        var st = stocks[k];
+        var name = st.name || st.symbol || "";
+        var price = st.price !== undefined ? st.price : (st.last !== undefined ? st.last : (st.value !== undefined ? st.value : ""));
+        var rawChg = st.change_pct !== undefined ? st.change_pct : (st.pct !== undefined ? st.pct : st.change);
+        var chgVal = parseFloat(rawChg);
+        if (isNaN(chgVal)) chgVal = 0;
+        var chgText = st.change_text || "";
+
+        if (name === "加幣兌美元" || name === "加元兌美元" || name === "加元/美元" || name === "CAD/USD") {
+          name = "美元兌加幣";
+          var pNum = parseFloat(String(price).replace(/,/g, ""));
+          if (!isNaN(pNum) && pNum > 0) {
+            price = (1 / pNum).toFixed(4);
+          }
+          chgVal = ((1 / (1 + (chgVal / 100))) - 1) * 100;
+          chgVal = Math.round(chgVal * 100) / 100;
+          chgText = (chgVal >= 0 ? "+" : "") + chgVal.toFixed(2) + "%";
+        } else if (!chgText) {
+          chgText = (rawChg !== undefined ? (String(rawChg).indexOf("%") >= 0 ? rawChg : (chgVal >= 0 ? "+" + chgVal + "%" : chgVal + "%")) : "");
+        }
+
+        var cls = chgVal >= 0 ? "up" : "down";
+        sHtml += '<div class="stock-row"><div class="stock-name">' + name + '</div><div class="stock-price">' + price + '</div><div class="stock-chg ' + cls + '">' + (chgText ? '<span>' + (chgVal >= 0 ? "▲ " : "▼ ") + String(chgText).replace(/^[+-]/, "") + '</span>' : "") + '</div></div>';
+      }
+      stocksEl.innerHTML = sHtml;
+    }
+  });
+  }
+
+  function refresh() { loadData(); loadVerse(); }
+  refresh();
+  checkStatus();
+  setInterval(refresh, 5 * 60 * 1000);
+  setInterval(checkStatus, 60 * 1000);
+})();
+</script>
+</body>
+</html>
