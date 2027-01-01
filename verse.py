@@ -221,7 +221,7 @@ VERSES = [
 def main():
     today = datetime.now(ZoneInfo("America/Edmonton")).date()
     days = (today - START_DATE).days
-    idx = (days // 7) % len(VERSES) if days >= 0 else 0
+    idx = days % len(VERSES) if days >= 0 else 0
     item = VERSES[idx]
 
     data = {
