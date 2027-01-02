@@ -16,7 +16,7 @@ jobs:
     environment:
       name: github-pages
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v4
       - run: curl -sf "https://cokcok1.github.io/info/data.json" -o data.json || true
       - run: python3 update_data.py
       - run: python3 verse.py
@@ -25,4 +25,4 @@ jobs:
           path: .
 
       - run: sleep 30
-      - uses: actions/deploy-pages@v7
+      - uses: actions/deploy-pages@v4
