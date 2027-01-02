@@ -25,4 +25,4 @@ jobs:
           path: .
 
       - run: sleep 30
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v7
